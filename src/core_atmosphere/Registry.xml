@@ -41,12 +41,12 @@
                     description="Number of landuse categories in the input data"/>
                 <dim name="nscat"
                      description="Number of soil categories in the input data"/>
-#endif
-#ifdef DO_PHYSICS		
                 <dim name="nLags"              definition="namelist:input_soil_temperature_lag"
                      description="The number of days affecting the deep soil temperature"/>
                 <dim name="nOznLevels"         definition="namelist:noznlev"
                      description="The number of prescribed pressure levels for input climatological ozone volume mixing ratios"/>
+#endif
+#ifdef DO_PHYSICS		
                 <dim name="nAerLevels"         definition="namelist:naerlev"
                      description="number of prescribed pressure levels for input climatological aerosol mixing ratio"/>
                 <dim name="cam_dim1"           definition="namelist:camdim1"
@@ -2763,6 +2763,16 @@
               units="-"
               description="logical for configuration of surface albedo"
               possible_values=".true. for climatologically varying surface albedo; .false. for fixed input data"/>
+
+  <nml_option name="input_soil_temperature_lag" type="integer" default_value="140" in_defaults="false"
+              units="days"
+              description="days over which the deep soil temperature is computed using skin temperature (tlag in the da_state stream)"
+              possible_values="Positive integer values"/>
+
+  <nml_option name="noznlev" type="integer" default_value="59" in_defaults="false"
+              units="-"
+              description="number of input ozone levels (o3clim in the da_state stream)"
+              possible_values="Positive integer values"/>
 </nml_record>
 #endif
 
@@ -4676,6 +4686,281 @@
 
                 <var name="q2" type="real" dimensions="nCells Time" units="kg kg^{-1}"
                      description="2-meter specific humidity"/>
+                <!-- ================================================================================================== -->
+                <!-- ... FIELDS IN THE "da_state" (mpasout) STREAM, COPIED FROM THE DO_PHYSICS DEFINITIONS.            -->
+                <!-- ================================================================================================== -->
+                <var name="rainprod" type="real" dimensions="nVertLevels nCells Time" units="s^{-1}"
+                     description="rain production rate"/>
+                <var name="evapprod" type="real" dimensions="nVertLevels nCells Time" units="s^{-1}"
+                     description="rain evaporation rate"/>
+                <var name="cldfrac" type="real" dimensions="nVertLevels nCells Time" units="unitless"
+                     description="horizontal cloud fraction"/>
+                <var name="nwfa2d" type="real" dimensions="nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="surface emission of water-friendly aerosols"/>
+                <var name="nifa2d" type="real" dimensions="nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="surface emission of ice-friendly aerosols"/>
+                <var name="nt_c" type="real" dimensions="nCells" units="nb kg^{-1}"
+                     description="one-moment constant cloud water droplet concentration"/>
+                <var name="mu_c" type="real" dimensions="nCells" units="unitless"
+                     description="gamma shape parameter"/>
+                <var name="nsteps_accum" type="real" dimensions="nCells Time" units="unitless"
+                     description="number of accumulated time-steps in a day"/>
+                <var name="ndays_accum" type="real" dimensions="nCells Time" units="unitless"
+                     description="number of accumulated days in a year"/>
+                <var name="tlag" type="real" dimensions="nLags nCells Time" units="K"
+                     description="daily mean surface temperature of prior days"/>
+                <var name="tday_accum" type="real" dimensions="nCells Time" units="K"
+                     description="accumulated daily surface temperature for current day"/>
+                <var name="tyear_mean" type="real" dimensions="nCells Time" units="K"
+                     description="annual mean surface temperature"/>
+                <var name="tyear_accum" type="real" dimensions="nCells Time" units="K"
+                     description="accumulated yearly surface temperature for current year"/>
+                <var name="refl10cm_max" type="real" dimensions="nCells Time" units="dBZ"
+                     description="10 cm maximum radar reflectivity"/>
+                <var name="i_rainnc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated grid-scale precipitation greater than config_bucket_rainnc"/>
+                <var name="i_rainc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated convective precipitation greater than config_bucket_rainc"/>
+                <var name="cuprec" type="real" dimensions="nCells Time" units="mm s^{-1}"
+                     description="convective precipitation rate"/>
+                <var name="nca" type="real" dimensions="nCells Time" units="s"
+                     description="relaxation time for KF parameterization of convection"/>
+                <var name="cubot" type="real" dimensions="nCells Time" units="unitless"
+                     description="index of highest level of convection"/>
+                <var name="cutop" type="real" dimensions="nCells Time" units="unitless"
+                     description="index of lowest level of convection"/>
+                <var name="w0avg" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1}"
+                     description="time running-averaged vertical velocity"/>
+                <var name="qke_adv" type="real" dimensions="nVertLevels nCells Time" units="m^{2} s^{-2}"
+                     description="twice turbulent kinetic energy"/>
+                <var name="tke_pbl" type="real" dimensions="nVertLevels nCells Time" units="m^{2} s^{-2}"
+                     description="turbulent kinetic energy from PBL"/>
+                <var name="wstar" type="real" dimensions="nCells Time" units="m s^{-1}"
+                     description="mixed velocity scale from PBL scheme"/>
+                <var name="delta" type="real" dimensions="nCells Time" units="m"
+                     description="entrainment layer depth from PBL scheme"/>
+                <var name="edmf_a" type="real" dimensions="nVertLevels nCells Time" units="unitless"
+                     description="EDMF relative updraft area of moist updrafts in the MYNN PBL scheme"/>
+                <var name="edmf_w" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1}"
+                     description="EDMF vertical velocity of  moist updrafts in the MYNN PBL scheme"/>
+                <var name="edmf_qt" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1}"
+                     description="EDMF total water mixing ratio in moist updrafts in the MYNN PBL scheme"/>
+                <var name="edmf_qc" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1}"
+                     description="EDMF liquid water mixing ratio in moist updrafts in the MYNN PBL scheme"/>
+                <var name="edmf_thl" type="real" dimensions="nVertLevels nCells Time" units="K"
+                     description="EDMF liquid-ice water potential temperature in moist updrafts in the MYNN PBL scheme"/>
+                <var name="edmf_ent" type="real" dimensions="nVertLevels nCells Time" units="m^{-1}"
+                     description="EDMF entrainment rate in moist updrafts in the MYNN PBL scheme"/>
+                <var name="sub_thl" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="EDMF subsidence of liquid-ice potential temperature in the MYNN PBL scheme"/>
+                <var name="sub_qv" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="EDMF subsidence of water vapor mixing ratio in the MYNN PBL scheme"/>
+                <var name="det_thl" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="EDMF detrainment of liquid-ice potential temperature in the MYNN PBL scheme"/>
+                <var name="det_qv" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="EDMF detrainment of water vapor mixing ratio in the MYNN PBL scheme"/>
+                <var name="ch" type="real" dimensions="nCells Time" units="m s^{-1}"
+                     description="surface exchange coefficient for heat"/>
+                <var name="cldfrac_cu" type="real" dimensions="nVertLevels nCells Time" units="unitless"
+                     description="cloud fraction in the Grell-Freitas cloud model"/>
+                <var name="refl10cm_cu" type="real" dimensions="nVertLevels nCells Time" units="dBZ"
+                     description="10 cm radar reflectivity in the Grell-Freitas cloud model"/>
+                <var name="br" type="real" dimensions="nCells Time" units="unitless"
+                     description="Richardson number"/>
+                <var name="cd" type="real" dimensions="nCells Time" units="unitless"
+                     description="drag coefficient at 10-meter"/>
+                <var name="cda" type="real" dimensions="nCells Time" units="unitless"
+                     description="drag coefficient at lowest model level"/>
+                <var name="ck" type="real" dimensions="nCells Time" units="unitless"
+                     description="enthalpy exchange coeff at 10-meter"/>
+                <var name="cka" type="real" dimensions="nCells Time" units="unitless"
+                     description="enthalpy exchange coefficient at lowest model level"/>
+                <var name="cpm" type="real" dimensions="nCells Time" units="J K^{-1} kg^{-1}"
+                     description="specific heat of dry air at constant pressure at lowest model level"/>
+                <var name="flhc" type="real" dimensions="nCells Time" units="W m^{-2} K^{-1}"
+                     description="exchange coefficient for heat"/>
+                <var name="flqc" type="real" dimensions="nCells Time" units="kg m^{-2} s^{-1}"
+                     description="exchange coefficient for moisture"/>
+                <var name="gz1oz0" type="real" dimensions="nCells Time" units="unitless"
+                     description="log(z/z0) where z0 is roughness length"/>
+                <var name="psim" type="real" dimensions="nCells Time" units="unitless"
+                     description="similarity stability function for momentum"/>
+                <var name="psih" type="real" dimensions="nCells Time" units="unitless"
+                     description="similarity stability function for heat"/>
+                <var name="qgh" type="real" dimensions="nCells Time" units="kg kg^{-1}"
+                     description="lowest level saturation mixing ratio"/>
+                <var name="regime" type="real" dimensions="nCells Time" units="unitless"
+                     description="flag indicating the PBL regime (stable,unstable,...)"/>
+                <var name="wspd" type="real" dimensions="nCells Time" units="m s^{-1}"
+                     description="wind speed at lowest model level"/>
+                <var name="th2m" type="real" dimensions="nCells Time" units="K"
+                     description="2-meter potential temperature"/>
+                <var name="rubldiff" type="real" dimensions="nVertLevels nCells Time" units="m s^{-2}"
+                     description="change in PBL zonal wind tendency due to gravity wave drag over orography"/>
+                <var name="rvbldiff" type="real" dimensions="nVertLevels nCells Time" units="m s^{-2}"
+                     description="change in PBL meridional wind tendency due to gravity wave drag over orography"/>
+                <var name="i_acswdnb" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky downward surface shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswdnbc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky downward surface shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswdnt" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky downward top-of-atmosphere shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswdntc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky downward top-of-atmosphere shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswupb" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky upward surface shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswupbc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky upward surface shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswupt" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky upward top-of-atmosphere shortwave radiation greater than config_bucket_radt"/>
+                <var name="i_acswuptc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky upward top-of-atmosphere shortwave radiation greater than config_bucket_radt"/>
+                <var name="acswdnb" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky downward surface shortwave radiation flux"/>
+                <var name="acswdnbc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky downward surface shortwave radiation flux"/>
+                <var name="acswdnt" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky downward top-of-atmosphere shortwave radiation flux"/>
+                <var name="acswdntc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky downward top-of-atmosphere shortwave radiation flux"/>
+                <var name="acswupb" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky upward surface shortwave radiation flux"/>
+                <var name="acswupbc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky upward surface shortwave radiation flux"/>
+                <var name="acswupt" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky upward top-of-atmosphere shortwave radiation flux"/>
+                <var name="acswuptc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky upward top-of-atmosphere shortwave radiation flux"/>
+                <var name="gsw" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="net surface shortwave radiation flux"/>
+                <var name="i_aclwdnb" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky downward surface longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwdnbc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky downward surface longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwdnt" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky downward top-of-atmosphere longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwdntc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky downward top-of-atmosphere longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwupb" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky upward surface longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwupbc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky upward surface longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwupt" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated all-sky upward top-of-atmosphere longwave radiation greater than config_bucket_radt"/>
+                <var name="i_aclwuptc" type="integer" dimensions="nCells Time" units="unitless"
+                     description="incidence of accumulated clear-sky upward top-of-atmosphere longwave radiation greater than config_bucket_radt"/>
+                <var name="aclwdnb" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky downward surface longwave radiation flux"/>
+                <var name="aclwdnbc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky downward surface longwave radiation flux"/>
+                <var name="aclwdnt" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky downward top-of-the-atmosphere longwave radiation flux"/>
+                <var name="aclwdntc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky downward top-of-the-atmosphere longwave radiation flux"/>
+                <var name="aclwupb" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky upward surface longwave radiation flux"/>
+                <var name="aclwupbc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky upward surface longwave radiation flux"/>
+                <var name="aclwupt" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated all-sky upward top-of-the-atmosphere longwave radiation flux"/>
+                <var name="aclwuptc" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="accumulated clear-sky upward top-of-the-atmosphere longwave radiation flux"/>
+                <var name="glw" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="all-sky downward surface longwave radiation"/>
+                <var name="o3clim" type="real" dimensions="nOznLevels nCells Time" units="mol mol^{-1}"
+                     description="climatological ozone on prescribed pressure levels at current time"/>
+                <var name="o3vmr" type="real" dimensions="nVertLevels nCells Time" units="mol mol^{-1}"
+                     description="ozone volume mixing ratio"/>
+                <var name="acsnom" type="real" dimensions="nCells Time" units="kg m^{-2}"
+                     description="accumulated melted snow"/>
+                <var name="acsnow" type="real" dimensions="nCells Time" units="kg m^{-2}"
+                     description="accumulated snow"/>
+                <var name="chklowq" type="real" dimensions="nCells Time" units="unitless"
+                     description="surface saturation flag"/>
+                <var name="grdflx" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="ground heat flux"/>
+                <var name="noahres" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="residual of the Noah surface energy budget"/>
+                <var name="potevp" type="real" dimensions="nCells Time" units="m"
+                     description="accumulated potential evaporation"/>
+                <var name="sfcrunoff" type="real" dimensions="nCells Time" units="mm"
+                     description="surface runoff"/>
+                <var name="smstav" type="real" dimensions="nCells Time" units="unitless"
+                     description="surface moisture availability"/>
+                <var name="smstot" type="real" dimensions="nCells Time" units="m^{3} m^{-3}"
+                     description="total soil mositure"/>
+                <var name="snopcx" type="real" dimensions="nCells Time" units="W m^{-2}"
+                     description="snow phase change heat flux"/>
+                <var name="snotime" type="real" dimensions="nCells Time" units="unitless"
+                     description="initial number of time-steps since last snow fall"/>
+                <var name="sstsk" type="real" dimensions="nCells Time" units="K"
+                     description="skin sea-surface temperature"/>
+                <var name="sstsk_dtc" type="real" dimensions="nCells Time" units="K"
+                     description="skin sea-surface temperature cooling"/>
+                <var name="sstsk_dtw" type="real" dimensions="nCells Time" units="K"
+                     description="skin sea-surface temperature warming"/>
+                <var name="udrunoff" type="real" dimensions="nCells Time" units="mm"
+                     description="underground runoff"/>
+                <var name="rhosnf" type="real" dimensions="nCells Time" units="kg m^{-3}"
+                     description="density of snowfall"/>
+                <var name="precipfr" type="real" dimensions="nCells Time" units="mm"
+                     description="time step water equivalent of frozen precipitation"/>
+                <var name="qsg" type="real" dimensions="nCells Time" units="kg kg^{-1}"
+                     description="saturated mixing ratio at the surface"/>
+                <var name="qvg" type="real" dimensions="nCells Time" units="kg kg^{-1}"
+                     description="water vapor mixing ratio at the surface"/>
+                <var name="dew" type="real" dimensions="nCells Time" units="kg m^{-2}"
+                     description="dew"/>
+                <var name="soilt1" type="real" dimensions="nCells Time" units="K"
+                     description="snow temperature at 7.5cm depth"/>
+                <var name="tsnav" type="real" dimensions="nCells Time" units="C"
+                     description="average temperature of snowpack"/>
+                <var name="acrunoff" type="real" dimensions="nCells Time" units="kg m^{-2}"
+                     description="run total accumulated runoff"/>
+                <var name="snowfallac" type="real" dimensions="nCells Time" units="mm"
+                     description="run total snowfall accumulated taking in to account melting"/>
+                <var name="smfr3d" type="real" dimensions="nSoilLevels nCells Time" units=""
+                     description="fraction frozen soil moisture"/>
+                <var name="k22_shallow" type="integer" dimensions="nCells Time" units="unitless"
+                     description="index of convection at k22 level in Grell-Freitas convection scheme"/>
+                <var name="kbcon_shallow" type="integer" dimensions="nCells Time" units="unitless"
+                     description="index of lowest level of shallow convection in Grell-Freitas convection scheme"/>
+                <var name="ktop_shallow" type="integer" dimensions="nCells Time" units="unitless"
+                     description="index of highest level of shallow convection in Grell-Freitas convection scheme"/>
+                <var name="ktop_deep" type="integer" dimensions="nCells Time" units="unitless"
+                     description="index of highest level of deep convection in Grell-Freitas convection scheme"/>
+                <var name="xmb_total" type="real" dimensions="nCells Time" units="kg m^{-2} s^{-1}"
+                     description="cloud-base mass flux"/>
+                <var name="xmb_shallow" type="real" dimensions="nCells Time" units="kg m^{-2} s^{-1}"
+                     description="cloud base mass flux for shallow convection"/>
+                <var name="qc_cu" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1}"
+                     description="in-cloud cloud water mixing ratio in Grell-Freitas cloud model"/>
+                <var name="qi_cu" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1}"
+                     description="in-cloud cloud ice mixing ratio in Grell-Freitas cloud model"/>
+                <var name="vcpool" type="real" dimensions="nCells Time" units="m s^{-1}"
+                     description="Cold pool gust front horizontal speed "/>
+                <var name="sigma_deep" type="real" dimensions="nCells Time" units="-"
+                     description="scale-aware parameter for deep convection"/>
+                <var name="t_oml" type="real" dimensions="nCells Time" units="K"
+                     description="ocean mixed layer temperature"/>
+                <var name="t_oml_initial" type="real" dimensions="nCells Time" units="K"
+                     description="ocean mixed layer temperature at initial time"/>
+                <var name="t_oml_200m_initial" type="real" dimensions="nCells Time" units="K"
+                     description="ocean mixed layer 200 m mean temperature at initial time"/>
+                <var name="h_oml" type="real" dimensions="nCells Time" units="m"
+                     description="ocean mixed layer depth"/>
+                <var name="hu_oml" type="real" dimensions="nCells Time" units="m^2 s^{-1}"
+                     description="ocean mixed layer integrated u (zonal velocity)"/>
+                <var name="hv_oml" type="real" dimensions="nCells Time" units="m^2 s^{-1}"
+                     description="ocean mixed layer integrated v (meridional velocity)"/>
+                <var name="lai" type="real" dimensions="nCells Time" units="m^{-2} m^{-2}"
+                     description="leaf area index"/>
+                <var name="u10" type="real" dimensions="nCells Time" units="m s^{-1}"
+                     description="10-meter zonal wind"/>
+                <var name="v10" type="real" dimensions="nCells Time" units="m s^{-1}"
+                     description="10-meter meridional wind"/>
+                <var name="h_oml_initial" type="real" dimensions="nCells Time" units="m"
+                     description="ocean mixed layer depth at initial time"/>
 	</var_struct>
 #endif
         <var_struct name="tend_physics" time_levs="1">
@@ -4712,6 +4997,87 @@
                      description="Perturbation pattern for stochastic physics SPPT scheme" />
 #endif
 
+#ifdef MPAS_UFS_DYCORE
+                <!-- ================================================================================================== -->
+                <!-- ... FIELDS IN THE "da_state" (mpasout) STREAM, COPIED FROM THE DO_PHYSICS DEFINITIONS.            -->
+                <!-- ================================================================================================== -->
+                <var name="rthmpten" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="tendency of potential temperature due to cloud microphysics"/>
+                <var name="rqvmpten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of water vapor mixing ratio due to cloud microphysics"/>
+                <var name="rqcmpten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of cloud water mixing ratio due to cloud microphysics"/>
+                <var name="rqrmpten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of rain mixing ratio due to cloud microphysics"/>
+                <var name="rqimpten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of cloud ice mixing ratio due to cloud microphysics"/>
+                <var name="rqsmpten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of snow mixing ratio due to cloud microphysics"/>
+                <var name="rqgmpten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of graupel mixing ratio due to cloud microphysics"/>
+                <var name="rncmpten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of cloud water number concentration due to microphysics"/>
+                <var name="rnimpten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of cloud ice number concentration due to microphysics"/>
+                <var name="rnrmpten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of rain number concentration due to microphysics"/>
+                <var name="rnifampten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of ice-friendly aerosol number concentration due to microphysics"/>
+                <var name="rnwfampten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of water-friendly aerosol number concentration due to microphysics"/>
+                <var name="rthcuten" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="tendency of potential temperature due to cumulus convection"/>
+                <var name="rqvcuten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of water vapor mixing ratio due to cumulus convection"/>
+                <var name="rqccuten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of cloud water mixing ratio due to cumulus convection"/>
+                <var name="rqicuten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of cloud ice mixing ratio due to cumulus convection"/>
+                <var name="rqrcuten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of rain mixing ratio due to cumulus convection"/>
+                <var name="rqscuten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of snow mixing ratio due to cumulus convection"/>
+                <var name="rqvdynten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of water vapor due to horizontal and vertical advections"/>
+                <var name="rucuten" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1} s^{-1}"
+                     description="tendency of zonal wind due to cumulus convection"/>
+                <var name="rvcuten" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1} s^{-1}"
+                     description="tendency of meridional wind due to cumulus convection"/>
+                <var name="rublten" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1} s^{-1}"
+                     description="tendency of zonal wind due to pbl processes"/>
+                <var name="rvblten" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1} s^{-1}"
+                     description="tendency of meridional wind due to pbl processes"/>
+                <var name="rthblten" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="tendency of potential temperature due to pbl processes"/>
+                <var name="rqvblten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of water vapor mixing ratio due to pbl processes"/>
+                <var name="rqcblten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of cloud water mixing ratio due to pbl processes"/>
+                <var name="rqiblten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of cloud ice mixing ratio due to pbl processes"/>
+                <var name="rqsblten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of snow mixing ratio due to pbl processes"/>
+                <var name="rncblten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of cloud liquid water number concentration due to pbl processes"/>
+                <var name="rniblten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of cloud ice number concentration due to pbl processes"/>
+                <var name="rnifablten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of ice-friendly aerosol number concentration due to pbl processes"/>
+                <var name="rnwfablten" type="real" dimensions="nVertLevels nCells Time" units="nb kg^{-1} s^{-1}"
+                     description="tendency of water-friendly aerosol number concentration due to pbl processes"/>
+                <var name="rthratensw" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="tendency of potential temperature due to short wave radiation"/>
+                <var name="rthratenlw" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="tendency of potential temperature due to long wave radiation"/>
+                <var name="sub3d_rthcuten" type="real" dimensions="nVertLevels nCells Time" units="K s^{-1}"
+                     description="tendency of potential temperature due to the subsidence created by cumulus convection"/>
+                <var name="sub3d_rqvcuten" type="real" dimensions="nVertLevels nCells Time" units="kg kg^{-1} s^{-1}"
+                     description="tendency of water vapor mixing ratio due to the subsidence created by cumulus convection"/>
+                <var name="sub3d_rucuten" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1} s^{-1}"
+                     description="tendency of zonal wind due to the subsidence created by cumulus convection"/>
+                <var name="sub3d_rvcuten" type="real" dimensions="nVertLevels nCells Time" units="m s^{-1} s^{-1}"
+                     description="tendency of meridional wind due to the subsidence created by cumulus convection"/>
+#endif
 #ifdef DO_PHYSICS
                 <!-- ================================================================================================== -->
                 <!-- TENDENCIES FROM PARAMETERIZATION OF CLOUD MICROPHYSICS:                                            -->
@@ -5099,6 +5465,11 @@
                 <var name="ol4ss" type="real" dimensions="nCells" units="unitless"
                      description="effective orographic length for north-westerly flow (small-scale GWD)"/>
 
+                <!-- ================================================================================================== -->
+                <!-- ... FIELDS IN THE "da_state" (mpasout) STREAM, COPIED FROM THE DO_PHYSICS DEFINITIONS.            -->
+                <!-- ================================================================================================== -->
+                <var name="smcrel" type="real" dimensions="nSoilLevels nCells Time" units="m3 m^{-3}"
+                     description="soil moisture threshold below which transpiration begins to stress"/>
 	     </var_struct>
 #endif
 
