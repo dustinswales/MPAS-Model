@@ -1075,7 +1075,7 @@
 			<var name="theta_pv"/>
 			<var name="vort_pv"/>
 		 	<var name="iLev_DT"/>
-#if defined(DO_PHYSICS) || defined(MPAS_UFS_DYCORE)
+#ifdef DO_PHYSICS
 			<var name="i_rainnc"/>
 			<var name="rainnc"/>
 			<var name="precipw"/>
@@ -1210,7 +1210,6 @@
 			<var name="z_iso_levels"/>
 			<var name="meanT_500_300"/>
                         <!-- End isobaric diagnostics defined in diagnostics/Registry_isobaric.xml -->
-
 #ifdef DO_PHYSICS
                         <var name="olrtoa"/>
                         <var name="swdnb"/>
