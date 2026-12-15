@@ -1074,8 +1074,8 @@
 			<var name="v_pv"/>
 			<var name="theta_pv"/>
 			<var name="vort_pv"/>
-			<var name="iLev_DT"/>
-#ifdef DO_PHYSICS
+		 	<var name="iLev_DT"/>
+#if defined(DO_PHYSICS) || defined(MPAS_UFS_DYCORE)
 			<var name="i_rainnc"/>
 			<var name="rainnc"/>
 			<var name="precipw"/>
@@ -1428,7 +1428,7 @@
                         <var name="rtheta_p"/>
                         <var name="rho_p"/>
 			<var name="surface_pressure"/>
-#ifdef DO_PHYSICS
+#if defined(DO_PHYSICS) || defined(MPAS_UFS_DYCORE)
                         <var name="rainprod"/>
                         <var name="evapprod"/>
                         <var name="isltyp"/>
@@ -4717,6 +4717,10 @@
                      description="accumulated yearly surface temperature for current year"/>
                 <var name="refl10cm_max" type="real" dimensions="nCells Time" units="dBZ"
                      description="10 cm maximum radar reflectivity"/>
+                <var name="refl10cm_1km" type="real" dimensions="nCells Time" units="dBZ"
+                     description="diagnosed 10 cm radar reflectivity at 1 km AGL"/>
+                <var name="refl10cm_1km_max" type="real" dimensions="nCells Time" units="dBZ"
+                     description="maximum diagnosed 10 cm radar reflectivity at 1 km AGL since last output time"/>
                 <var name="i_rainnc" type="integer" dimensions="nCells Time" units="unitless"
                      description="incidence of accumulated grid-scale precipitation greater than config_bucket_rainnc"/>
                 <var name="i_rainc" type="integer" dimensions="nCells Time" units="unitless"
